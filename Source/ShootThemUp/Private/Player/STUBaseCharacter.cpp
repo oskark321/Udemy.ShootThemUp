@@ -13,6 +13,7 @@
 #include "Components/STUCharacterMovementComponent.h"
 #include "Engine/DamageEvents.h"
 #include "GameFramework/Controller.h"
+#include "Weapon/STUBaseWeapon.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBaseCharacter, All, All);
 //tworzymy własną kategorię logów które używamy zamiast LogTemp
@@ -69,6 +70,15 @@ void ASTUBaseCharacter::BeginPlay()
 
 	HealthComp->OnHealthChangedDelegate.AddUObject(this, &ASTUBaseCharacter::OnHealthChanged);
 	//podpinamy funkcje OnHealthChanged do delegata OnHealthChangedprzy użyciu AddUObject - ponieważ delegad jrst używany tylko w C++
+
+	//S4 L40
+	LandedDelegate.AddDynamic(this, &ASTUBaseCharacter::OnGroundLanded);
+	//łączymy delegad który wywołany jest podczas lądowania(klasa na której zbudowana jest londująca postać, funkcja która ma być wywoływana przy lądowaniu)
+
+	//S5 L43
+	GetMesh()->HideBoneByName("weapon_r", EPhysBodyOp::PBO_None);
+	//ukrywamy kość po nazwie - w tej kości jest domyślna broń postaci (nazwa kości, enum to struktura danych PBO_None oznacza 0 czyli nic nie rób)
+	SpawnWeapon();
 }
 
 // Called every frame
@@ -256,4 +266,45 @@ void ASTUBaseCharacter::OnHealthChanged(float ChangedHealth)
 	//TextRandomComponent posiada funkcję SetText aby ustawić tekst(pobiera FText ale ma w sobie funkcję FromString aby przekonwertować na string(FString ma funkcję Printf aby sformatować tekst i
 	//wstawić wartość zmiennej ChangedHealth do tekstu a %.0f oznacza że chcemy aby wyświetlić zmienną float jako liczbę całkowitą bez miejsc po przecinku
 	//float konwertujemy na string a następnie na FText aby zadziałała funkcja SetText, która ustawia tekst w grze na ekranie
+}
+
+void ASTUBaseCharacter::OnGroundLanded(const FHitResult& Hit)
+{
+	//S4 L40
+	const float FallVelocityZ = -GetCharacterMovement()->Velocity.Z;
+	//pobieramy prędkość postaci z osi Z ale tylko przy lądowaniu
+
+	UE_LOG(LogBaseCharacter, Warning, TEXT("On landed: %f"), FallVelocityZ);
+
+	if (FallVelocityZ < LandedDamageVelocity.X) return;
+
+	const float FinaleDamage = FMath::GetMappedRangeValueClamped(LandedDamageVelocity, LandedDamage, FallVelocityZ);
+	//otrzymamy liczbę z zakresu wyjściowego czyli u nas LandedDamage dzięki porównaniu wartości do zakresu wejściowego i to będzie nasz % otrzymanych obrażeń przy upadku(zakres wejściowy, zakres wyjściowy, wartoć którą ma 
+	//porównywać do zakresu wejściowego - my prędkość z jaką spadliśmy)
+	UE_LOG(LogBaseCharacter, Warning, TEXT("Finale damage: %f"), FinaleDamage);
+
+	TakeDamage(FinaleDamage, FDamageEvent{}, Controller, this);
+	//zadaj obrażenia (ilość obrażeń jakie zamieżamy zadać, zdażenie powodujące obrażenia każde zdażenie wywołuje odpowiedniego delegata - może być DamageEvent czyli takie ogólne PointDamageEvent
+	//czyli punktowe jak pocisk czy broń tnąca lub RadialDamageEvent czyli obrażenia obszarowe jak granat wybuch itp my mamy po prostu zwykłe DamageEvent czyli nasz delegat to OnTakeAnyDamage,
+	//wskaźnik na kontroler który zadaje obrażenia - tutaj możemy określić czy np kontroler jest w naszej drużyni czy w przeciwnej, wskaźnik na aktora który zadaje obrażenia granat kula nóż itp 
+	//tutaj szkodzimy sobie)
+
+}
+
+void ASTUBaseCharacter::SpawnWeapon() //funkcja odradzi broń i przyczepi ją do naszego gniazda WeaponSocket
+{
+	//S5 L43
+	if (!GetWorld()) return;
+	//jeśli wskaźnik do świata gry jest zerowy natychmiast wyjdz z funkcji
+
+	const auto SpawnWeapon = GetWorld()->SpawnActor<ASTUBaseWeapon>(WeaponClass);
+	//odrodzenie aktora - funkcja zwraca wskaźnik do odrodzonego aktora<typ klasy tego aktora który chcemy odrodzić>(zmienna szablonowa gdzie mamy naszego aktora tu broń RifleWeapon);
+	
+	if (SpawnWeapon)
+	{
+		FAttachmentTransformRules AttachmentRule(EAttachmentRule::SnapToTarget, false);
+		//struktura z regułami przekształcenia załaczników (wartość transformacji - dziedziczy transformację komponentu, parametr odpowiada za symulację ciał fizycznych)
+		SpawnWeapon->AttachToComponent(GetMesh(), AttachmentRule, "WeaponSocket");
+		//dołączamy komponent(wskaźnik do komponentu do którego chcemy dołączyć aktora, transformacja w jakiej ma odrodzić się aktor, opcjonalnie nazwa gniazda w któym się ma odrodzić);
+	}
 }

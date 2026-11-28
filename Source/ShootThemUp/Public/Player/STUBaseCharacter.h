@@ -12,6 +12,7 @@ class UInputAction;
 struct FInputActionValue;
 class USTUHealthComponent;
 class UTextRenderComponent;
+class ASTUBaseWeapon;
 
 DECLARE_LOG_CATEGORY_CLASS(LogSTUBaseCharacter, All, All);
 
@@ -62,6 +63,19 @@ protected:
 	//S3 L29 funkcje odpowiedzialne za bieganie postaci
 	void StartRunning();
 	void StopRunning();
+
+	//S4 L40
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	FVector2D LandedDamageVelocity = FVector2D(900.0f, 1200.0f);
+	//zmienna odpowiadająca za ograniczenie prędkości przy którym zostaną wyrządzone szkody (od 900 będą nam zadawane szkody, powyżej prędkości 1200 czeka śmierć naszej postaci) pomiędzy 900 a 1200 obrażenia będą zadawane proporcjonalnie
+
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	FVector2D LandedDamage = FVector2D(10.0f, 100.0f);
+	//ta zmienna będzie odpowiedzialna za ograniczenia damage jakie zada nam odpowiednia prędkość
+
+	UPROPERTY(EditAnywhere, Category = "Weapon")
+	TSubclassOf<ASTUBaseWeapon> WeaponClass;
+	//zmienna szablonowa gdzie możemy dodać BP tylko <wyznaczonej tutaj klasy> no i nazwa
 
 public:
 	// Called every frame
@@ -120,6 +134,13 @@ private:
 
 	//S4 L37
 	void OnDeath();
-	void OnHealthChanged(float ChangedHealth); //funkcaj do delegata aby w niej aktualizoawć wyświetlane życie a nie w każdej klatce 
+	void OnHealthChanged(float ChangedHealth); //funkcaj do delegata aby w niej aktualizoawć wyświetlane życie a nie w każdej klatce
+
+	//S4 L40
+	UFUNCTION()
+	void OnGroundLanded(const FHitResult& Hit);
+
+	//S5 L43
+	void SpawnWeapon(); //funkcja odradzi broń i przyczepi ją do naszego gniazda WeaponSocket
 
 };

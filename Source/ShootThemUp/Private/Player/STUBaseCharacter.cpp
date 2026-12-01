@@ -32,6 +32,9 @@ ASTUBaseCharacter::ASTUBaseCharacter()
 	//S3 L25 L26
 	SpringArmComp->bUsePawnControlRotation = true;
 	//ustawiamy aby SpringArm używał rotacji kontrolera gracza czyli aby kamera obracała się wraz z graczem czyli w obu osiach. Można to ustawić równiż w BP w edytorze
+	//S5 L44
+	SpringArmComp->SocketOffset = FVector(0.0f, 100.0f, 120.0f);
+	//ustawiamy przesunięcie kamery względem postaci
 
 	//S3 L24
 	CameraComp = CreateDefaultSubobject<UCameraComponent>("CameraComponent");
@@ -47,6 +50,9 @@ ASTUBaseCharacter::ASTUBaseCharacter()
 	//tworzymy komponent tekstowy, który będzie wyświetlał wartość zdrowia postaci w grze
 	HealthTextComp->SetupAttachment(RootComponent);
 	//przypinamy komponent tekstowy do głównego komponentu postaci
+	//S5 L44
+	HealthTextComp->bOwnerNoSee = true;
+	//ustawiamy aby komponent tekstowy nie był widoczny dla właściciela postaci czyli dla gracza który steruje tą postacią
 
 }
 
@@ -298,13 +304,13 @@ void ASTUBaseCharacter::SpawnWeapon() //funkcja odradzi broń i przyczepi ją do
 	//jeśli wskaźnik do świata gry jest zerowy natychmiast wyjdz z funkcji
 
 	const auto SpawnWeapon = GetWorld()->SpawnActor<ASTUBaseWeapon>(WeaponClass);
-	//odrodzenie aktora - funkcja zwraca wskaźnik do odrodzonego aktora<typ klasy tego aktora który chcemy odrodzić>(zmienna szablonowa gdzie mamy naszego aktora tu broń RifleWeapon);
+	//odrodzenie aktora - funkcja zwraca wskaźnik do odrodzonego aktora<typ klasy tego aktora który chcemy odrodzić>(zmienna szablonowa gdzie mamy naszego aktora tu broń BP_RifleWeapon);
 	
 	if (SpawnWeapon)
 	{
 		FAttachmentTransformRules AttachmentRule(EAttachmentRule::SnapToTarget, false);
 		//struktura z regułami przekształcenia załaczników (wartość transformacji - dziedziczy transformację komponentu, parametr odpowiada za symulację ciał fizycznych)
 		SpawnWeapon->AttachToComponent(GetMesh(), AttachmentRule, "WeaponSocket");
-		//dołączamy komponent(wskaźnik do komponentu do którego chcemy dołączyć aktora, transformacja w jakiej ma odrodzić się aktor, opcjonalnie nazwa gniazda w któym się ma odrodzić);
+		//dołączamy komponent(wskaźnik do komponentu do którego chcemy dołączyć aktora, transformacja w jakiej ma odrodzić się aktor, opcjonalnie nazwa gniazda w którym się ma odrodzić);
 	}
 }

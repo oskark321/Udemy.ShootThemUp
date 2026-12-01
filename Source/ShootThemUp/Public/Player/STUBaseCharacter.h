@@ -72,7 +72,8 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	FVector2D LandedDamage = FVector2D(10.0f, 100.0f);
 	//ta zmienna będzie odpowiedzialna za ograniczenia damage jakie zada nam odpowiednia prędkość
-
+	
+	//S5 L43
 	UPROPERTY(EditAnywhere, Category = "Weapon")
 	TSubclassOf<ASTUBaseWeapon> WeaponClass;
 	//zmienna szablonowa gdzie możemy dodać BP tylko <wyznaczonej tutaj klasy> no i nazwa

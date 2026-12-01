@@ -23,4 +23,5 @@ protected:
 	//S5 L43
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Components")
 	USkeletalMeshComponent* WeaponMeshComp;
+	//komponent gdzie będzie Mesh naszej broni
 };

@@ -13,6 +13,7 @@
 #include "Components/STUCharacterMovementComponent.h"
 #include "Engine/DamageEvents.h"
 #include "GameFramework/Controller.h"
+#include "Components/STUWeaponComponent.h"
 #include "Weapon/STUBaseWeapon.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBaseCharacter, All, All);
@@ -33,8 +34,11 @@ ASTUBaseCharacter::ASTUBaseCharacter()
 	SpringArmComp->bUsePawnControlRotation = true;
 	//ustawiamy aby SpringArm używał rotacji kontrolera gracza czyli aby kamera obracała się wraz z graczem czyli w obu osiach. Można to ustawić równiż w BP w edytorze
 	//S5 L44
-	SpringArmComp->SocketOffset = FVector(0.0f, 100.0f, 120.0f);
+	SpringArmComp->SocketOffset = FVector(0.0f, 80.0f, 120.0f);
 	//ustawiamy przesunięcie kamery względem postaci
+	//S5L45
+	SpringArmComp->TargetArmLength = 250.0f;
+	//ustawiamy długość ramienia sprężynującego czyli odległość kamery od postaci
 
 	//S3 L24
 	CameraComp = CreateDefaultSubobject<UCameraComponent>("CameraComponent");
@@ -54,6 +58,9 @@ ASTUBaseCharacter::ASTUBaseCharacter()
 	HealthTextComp->bOwnerNoSee = true;
 	//ustawiamy aby komponent tekstowy nie był widoczny dla właściciela postaci czyli dla gracza który steruje tą postacią
 
+	//S4 L45
+	WeaponComp = CreateDefaultSubobject<USTUWeaponComponent>("WeaponComponent");
+	//tworzymy komponent broni, komponent jest czysto logiczny - nie ma sceny ani wizualizacji nie jest widoczny w grze wiec dla tego nie ma potrzeby przypinania go do innego komponentu
 }
 
 // Called when the game starts or when spawned
@@ -84,7 +91,7 @@ void ASTUBaseCharacter::BeginPlay()
 	//S5 L43
 	GetMesh()->HideBoneByName("weapon_r", EPhysBodyOp::PBO_None);
 	//ukrywamy kość po nazwie - w tej kości jest domyślna broń postaci (nazwa kości, enum to struktura danych PBO_None oznacza 0 czyli nic nie rób)
-	SpawnWeapon();
+
 }
 
 // Called every frame
@@ -116,7 +123,7 @@ void ASTUBaseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	//konfiguracja powiązań akcji wyjściowych, czyli powiązanie akcji z funkcjami, które mają być wywołane przy danej akcji
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
-
+		check(WeaponComp);
 		// Jumping
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
@@ -129,6 +136,10 @@ void ASTUBaseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		//S3 L29 Run
 		EnhancedInputComponent->BindAction(RunAction, ETriggerEvent::Triggered, this, &ASTUBaseCharacter::StartRunning);
 		EnhancedInputComponent->BindAction(RunAction, ETriggerEvent::Completed, this, &ASTUBaseCharacter::StopRunning);
+
+		//S5 L45 Fire
+		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Triggered, WeaponComp, &USTUWeaponComponent::Fire);
+		//powiązanie akcji(Input action, typ zdarzenia - tutaj Triggered czyli wciśnięcie przycisku, wskaźnik do komponentu który ma wywołać funkcję, adres funkcji która ma być wywołana)
 	}
 	else
 	{
@@ -297,20 +308,3 @@ void ASTUBaseCharacter::OnGroundLanded(const FHitResult& Hit)
 
 }
 
-void ASTUBaseCharacter::SpawnWeapon() //funkcja odradzi broń i przyczepi ją do naszego gniazda WeaponSocket
-{
-	//S5 L43
-	if (!GetWorld()) return;
-	//jeśli wskaźnik do świata gry jest zerowy natychmiast wyjdz z funkcji
-
-	const auto SpawnWeapon = GetWorld()->SpawnActor<ASTUBaseWeapon>(WeaponClass);
-	//odrodzenie aktora - funkcja zwraca wskaźnik do odrodzonego aktora<typ klasy tego aktora który chcemy odrodzić>(zmienna szablonowa gdzie mamy naszego aktora tu broń BP_RifleWeapon);
-	
-	if (SpawnWeapon)
-	{
-		FAttachmentTransformRules AttachmentRule(EAttachmentRule::SnapToTarget, false);
-		//struktura z regułami przekształcenia załaczników (wartość transformacji - dziedziczy transformację komponentu, parametr odpowiada za symulację ciał fizycznych)
-		SpawnWeapon->AttachToComponent(GetMesh(), AttachmentRule, "WeaponSocket");
-		//dołączamy komponent(wskaźnik do komponentu do którego chcemy dołączyć aktora, transformacja w jakiej ma odrodzić się aktor, opcjonalnie nazwa gniazda w którym się ma odrodzić);
-	}
-}

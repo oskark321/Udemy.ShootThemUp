@@ -12,7 +12,7 @@ class UInputAction;
 struct FInputActionValue;
 class USTUHealthComponent;
 class UTextRenderComponent;
-class ASTUBaseWeapon;
+class USTUWeaponComponent;
 
 DECLARE_LOG_CATEGORY_CLASS(LogSTUBaseCharacter, All, All);
 
@@ -53,6 +53,10 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* RunAction;
 
+	//S5 L45
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* FireAction;
+
 	//S3 L25 L26 a raczej z połączeniem z poprzednim kursem
 	//funkcja wywołana przy ruchu
 	void Move(const FInputActionValue& Value);
@@ -72,11 +76,6 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	FVector2D LandedDamage = FVector2D(10.0f, 100.0f);
 	//ta zmienna będzie odpowiedzialna za ograniczenia damage jakie zada nam odpowiednia prędkość
-	
-	//S5 L43
-	UPROPERTY(EditAnywhere, Category = "Weapon")
-	TSubclassOf<ASTUBaseWeapon> WeaponClass;
-	//zmienna szablonowa gdzie możemy dodać BP tylko <wyznaczonej tutaj klasy> no i nazwa
 
 public:
 	// Called every frame
@@ -128,6 +127,11 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Animation")
 	UAnimMontage* DeathAnimMontage;
 	//zmienna gdzie w edytorze użyjemy pliku AnimMontage z animacją śmierci
+
+	//S5 L45
+	UPROPERTY(EditDefaultsOnly, Category = "Components")
+	USTUWeaponComponent* WeaponComp;
+	//zmienna gdzie w edytorze dodamy komponent broni
 	
 	//S3 L29
 	bool WantsToRun = false;
@@ -140,8 +144,5 @@ private:
 	//S4 L40
 	UFUNCTION()
 	void OnGroundLanded(const FHitResult& Hit);
-
-	//S5 L43
-	void SpawnWeapon(); //funkcja odradzi broń i przyczepi ją do naszego gniazda WeaponSocket
 
 };

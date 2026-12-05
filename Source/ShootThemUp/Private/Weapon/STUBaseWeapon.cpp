@@ -3,6 +3,9 @@
 
 #include "Weapon/STUBaseWeapon.h"
 
+DEFINE_LOG_CATEGORY_STATIC(LogBaseWeapon, All, All);
+//tworzymy własną kategorię logów które używamy zamiast LogTemp
+
 // Sets default values
 ASTUBaseWeapon::ASTUBaseWeapon()
 {
@@ -22,4 +25,9 @@ void ASTUBaseWeapon::BeginPlay()
 	
 }
 
+void ASTUBaseWeapon::StartFire()
+{
+	//S5 L45
+	UE_LOG(LogBaseWeapon, Warning, TEXT("Fire"));
+}
 

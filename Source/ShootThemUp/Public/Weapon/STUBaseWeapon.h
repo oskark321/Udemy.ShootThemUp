@@ -16,6 +16,9 @@ public:
 	// Sets default values for this actor's properties
 	ASTUBaseWeapon();
 
+	//S5 L45
+	virtual void StartFire();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

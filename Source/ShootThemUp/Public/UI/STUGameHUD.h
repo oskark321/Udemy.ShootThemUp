@@ -17,9 +17,10 @@ class SHOOTTHEMUP_API ASTUGameHUD : public AHUD
 public:
 	//S5 L44
 	virtual void DrawHUD() override;
+	//funkcja rysująca HUD na ekranie, nadpisujemy funkcję z klasy AHUD w GameMode
 
 private:
 	//S5 L44
 	void DrawCrossHair();
-	//funkcja rysująca krzyżyk na ekranie
+	//funkcja rysująca krzyżyk na ekranie - nasz celownik
 };

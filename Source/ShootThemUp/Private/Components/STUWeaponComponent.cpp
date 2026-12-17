@@ -44,8 +44,12 @@ void USTUWeaponComponent::SpawnWeapon() //funkcja odradzi broń i przyczepi ją 
 	//struktura z regułami przekształcenia załaczników (wartość transformacji - dziedziczy transformację komponentu, parametr odpowiada za symulację ciał fizycznych)
 	CurrentWeapon->AttachToComponent(Character->GetMesh(), AttachmentRule, WeaponAttachmentSocketName);
 	//dołączamy komponent(wskaźnik do komponentu do którego chcemy dołączyć aktora, transformacja w jakiej ma odrodzić się aktor, opcjonalnie nazwa gniazda w któym się ma odrodzić);
+
+	//S5 L47
+	CurrentWeapon->SetOwner(Character);
+	//ustawiamy właściciela broni na naszą postać czyli postać która posiada komponent broni, aby w funkcji MakeShot() w kalsie BaseWeapon można było pobrać właściciela broni i 
+	//rzutować go na klasę ACharacter
 	
-	//Character->GetMesh()->GetSocketByName(WeaponAttachmentSocketName)->
 }
 
 void USTUWeaponComponent::Fire()

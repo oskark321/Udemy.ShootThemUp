@@ -27,4 +27,16 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Components")
 	USkeletalMeshComponent* WeaponMeshComp;
 	//komponent gdzie będzie Mesh naszej broni
+
+	//S5 L47
+	void MakeShot();
+	//funkcja zawierająca całą logikę strzału
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon")
+	FName MuzzleSocketName = "MuzzleSocket";
+	//nazwa gniazda gdzie będzie wystrzeliwany pocisk
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shooting")
+	float ShootingRange = 1500.0f;
+	//zasięg strzału
 };

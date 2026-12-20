@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "STUBaseWeapon.generated.h"
 
+class USkeletalMeshComponent;
 
 UCLASS()
 class SHOOTTHEMUP_API ASTUBaseWeapon : public AActor
@@ -39,4 +40,19 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shooting")
 	float ShootingRange = 1500.0f;
 	//zasięg strzału
+
+	APlayerController* GetPlayerController() const;
+	//funkcja zwraca kontroler gracza
+
+	bool GetPlayerViewPoint(FVector& ViewLocation, FRotator& ViewRotation) const;
+	//funkcja zwraca punkt widzenia gracza (zmienne referencyjne przekazywane, istnieją w funnkcji MakeShot() i tam są przekazywane)
+
+	FVector GetMuzzleWorldLocation() const;
+	//funkcja pobierająca lokalizację gniazda do wystrzału
+
+	bool GetTraceDate(FVector& TraceStart, FVector& TraceEnd) const;
+	//funkcja pobierająca początkowy i końcowy wektor(zmienne referencyjne przekazywane, istnieją w funnkcji MakeShot() i tam są przekazywane)
+
+	void MakeHit(FHitResult& HitResult, const FVector& TraceStart, const FVector& TraceEnd);
+	//funkcja wykonująca śledzeei lini(zmienne referencyjne przekazywane, istnieją w funnkcji MakeShot() i tam są przekazywane)
 };
